@@ -31,6 +31,7 @@ import type { Ordered, StrategyEvents } from "./strategy";
 import type { LDESInfo, Notifier, FetchedPage, Member } from "./fetcher";
 
 // RDF-JS data factory
+import { enhanced_fetch } from "./fetcher";
 const df = new DataFactory();
 
 // Local types
@@ -234,7 +235,19 @@ export class Client {
             this.config.condition,
             this.config.defaultTimezone,
             this.config.includeMetadata || false,
-            this.config.fetch,
+            // -------------------------------
+            // FIX: use enhanced_fetch instead of raw config.fetch
+            // -------------------------------
+            enhanced_fetch(
+                {
+                    safe: this.config.safe,
+                    auth: this.config.auth,
+                    concurrent: this.config.concurrent,
+                    retry: this.config.retry,
+                },
+                // default base fetch function
+                this.config.fetch ?? fetch
+            ),
         );
 
         // Event handler object that listens for various runtime events (e.g., page fetching, member extraction, etc.)

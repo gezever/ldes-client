@@ -27,6 +27,21 @@ export interface Config {
     lastVersionOnly?: boolean;
     includeMetadata?: boolean;
     fetch?: typeof fetch;
+    /**
+     * Enhanced fetch configuration (mapped to enhancedFetch)
+     */
+    safe?: boolean; // retry on any fetch errors by looping forever
+    concurrent?: number; // max parallel requests per domain
+    retry?: {
+        maxRetries?: number;
+        codes?: number[];
+        base?: number; // base backoff in ms
+    };
+    auth?: {
+        type: "basic";
+        auth: string;
+        host: string;
+    };
 }
 
 export interface WithTarget {
@@ -45,6 +60,14 @@ const defaultConfig: Config = {
     materialize: false,
     lastVersionOnly: false,
     includeMetadata: false,
+    // enhanced_fetch defaults
+    safe: false,
+    concurrent: 10,
+    retry: {
+        maxRetries: 5,
+        base: 500,
+        codes: [408, 425, 429, 500, 502, 503, 504]
+    },
 };
 
 const defaultTarget: WithTarget = {
